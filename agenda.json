@@ -1,101 +1,101 @@
 [
     {
-        "title": "Brasil vs Mozambique",
+        "title": "Corea del Sur vs Japón",
         "time": "10:00",
         "subtitle": "Mundial sub-17",
-        "channel_name": "Dsports 2 HD",
-        "target_channel_name": "Dsports 2 HD",
-        "channel_logo_url": "https://i.imgur.com/q0EGIWg.png",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/jl6dip1726167280.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/jpbvy51742102860.png/small",
-        "category": "Fútbol"
-    },
-    {
-        "title": "México vs Argentina",
-        "time": "12:00",
-        "subtitle": "Mundial sub-17",
-        "channel_name": "TyC Sports HD",
-        "target_channel_name": "TyC Sports HD",
-        "channel_logo_url": "https://i.imgur.com/hHbmzOZ.png",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/3rmosi1748525208.png/small",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/3zplhu1726167477.png",
-        "category": "Fútbol"
-    },
-    {
-        "category": "Fútbol",
-        "title": "Espanyol vs Getafe",
-        "subtitle": "LALIGA EA SPORTS",
-        "time": "17:00",
-        "channel_name": "ESPN 3 AR",
-        "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/espn_3_norte-mediano.png",
-        "target_channel_name": "ESPN 3 AR",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/867nzz1681703222.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/eyh2891655594452.png"
-    },
-    {
-        "category": "Fútbol",
-        "title": "Lecce vs Atalanta",
-        "subtitle": "Serie A Enilive",
-        "time": "14:30",
-        "channel_name": "ESPN 2 AR",
-        "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/espn_2_norte-mediano.png",
-        "target_channel_name": "ESPN 2 AR",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/j4vznr1567365249.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/lrvxg71534873930.png"
-    },
-    {
-        "category": "Fútbol",
-        "title": "Cagliari vs Milan",
-        "subtitle": "Serie A Enilive",
-        "time": "16:45",
-        "channel_name": "ESPN 2 AR",
-        "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/espn_2_norte-mediano.png",
-        "target_channel_name": "ESPN 2 AR",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/wvsvxt1447534471.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/wvspur1448806617.png"
-    },
-    {
-        "category": "Fútbol",
-        "title": "Benfica vs Famalicão",
-        "subtitle": "Liga Portugal Betclic",
-        "time": "17:15",
         "channel_name": "Dsports AR",
-        "channel_logo_url": "https://i.imgur.com/ENf4J1q.png",
         "target_channel_name": "Dsports AR",
-        "home_logo": "",
-        "away_logo": ""
+        "channel_logo_url": "https://i.imgur.com/ENf4J1q.png",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/a8nqfs1589564916.png",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/ffsyxz1591989843.png/small",
+        "category": "Fútbol"
     },
     {
         "category": "Fútbol",
-        "title": "Casa Pia vs Braga",
-        "subtitle": "Liga Portugal Betclic",
-        "time": "17:15",
+        "title": "Egipto sub-17 vs Colombia sub-17",
+        "subtitle": "Mundial sub-17",
+        "time": "12:00",
         "channel_name": "Dsports 2 HD",
         "channel_logo_url": "https://i.imgur.com/q0EGIWg.png",
         "target_channel_name": "Dsports 2 HD",
-        "home_logo": "",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/2p7tl41701423595.png"
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/uheyzo1742102234.png",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/4ymyku1691180081.png"
     },
     {
-        "category": "Fútbol",
-        "title": "Göztepe vs Trabzon",
-        "subtitle": "Trendyol SüperLig",
-        "time": "13:00",
-        "channel_name": "Fox Sports 2 AR",
-        "channel_logo_url": "https://i.imgur.com/JtfgHZm.png",
-        "target_channel_name": "Fox Sports 2 AR",
-        "home_logo": "",
-        "away_logo": ""
-    },
-    {
-        "category": "Fútbol",
-        "title": "Besiktas vs Galatasaray",
-        "subtitle": "Trendyol SüperLig",
-        "time": "15:00",
+        "title": "Stuttgart vs Dynamo Dresden",
+        "time": "14:00",
+        "subtitle": "Copa de Alemania",
         "channel_name": "Por Definir",
-        "channel_logo_url": "https://i.ibb.co/bjF2wkHf/EVENTOS1.png",
         "target_channel_name": "Por Definir",
-        "home_logo": "",
-        "away_logo": ""
+        "channel_logo_url": "",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/yppyux1473454085.png",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/0vfmdu1783231141.png/small",
+        "category": "Fútbol"
+    },
+    {
+        "title": "Holstein Kiel vs Colonia",
+        "time": "14:00",
+        "subtitle": "Copa de Alemania",
+        "channel_name": "Por Definir",
+        "target_channel_name": "Por Definir",
+        "channel_logo_url": "",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/1fpmgs1514394524.png/small",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/2j1sc91566049407.png",
+        "category": "Fútbol"
+    },
+    {
+        "title": "Bayern Múnich vs Hertha Berlin",
+        "time": "16:45",
+        "subtitle": "Copa de Alemania",
+        "channel_name": "ESPN AR",
+        "target_channel_name": "ESPN AR",
+        "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/espn_norte-mediano.png",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/01ogkh1716960412.png",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/8okmtm1621593943.png/small",
+        "category": "Fútbol"
+    },
+    {
+        "title": "Borussia Monchengladbach vs Darmstadt",
+        "time": "14:00",
+        "subtitle": "Copa de Alemania",
+        "channel_name": "Por Definir",
+        "target_channel_name": "Por Definir",
+        "channel_logo_url": "",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/sysurw1473453380.png/small",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/5f3dyd1608236981.png/small",
+        "category": "Fútbol"
+    },
+    {
+        "title": "Coventry City vs Ipswich Town",
+        "time": "17:00",
+        "subtitle": "Premier League",
+        "channel_name": "ESPN 2 AR",
+        "target_channel_name": "ESPN 2 AR",
+        "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/espn_2_norte-mediano.png",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/uxyqys1424033798.png/medium",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/mdj1ey1634670785.png/medium",
+        "category": "Fútbol"
+    },
+    {
+        "title": "Inter Milan vs Genoa",
+        "time": "17:00",
+        "subtitle": "Copa de Italia",
+        "channel_name": "Dsports AR",
+        "target_channel_name": "Dsports AR",
+        "channel_logo_url": "https://i.imgur.com/ENf4J1q.png",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/ryhu6d1617113103.png",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/52s8dn1655553600.png",
+        "category": "Fútbol"
+    },
+    {
+        "title": "Borussia Monchengladbach vs Darmstadt",
+        "time": "16:45",
+        "subtitle": "Copa de Alemania",
+        "channel_name": "Por Definir",
+        "target_channel_name": "Por Definir",
+        "channel_logo_url": "",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/sysurw1473453380.png/small",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/5f3dyd1608236981.png/small",
+        "category": "Fútbol"
     }
 ]
