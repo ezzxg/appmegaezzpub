@@ -14,23 +14,23 @@
         "title": "Hull vs Nottingham Forest",
         "time": "16:30",
         "subtitle": "Premier League",
-        "channel_name": "Disney+ Premium",
-        "target_channel_name": "Disney+ Premium",
-        "channel_logo_url": "https://i.ibb.co/bjF2wkHf/EVENTOS1.png",
+        "channel_name": "Premier League 1",
+        "target_channel_name": "Premier League 1",
+        "channel_logo_url": "https://r2.thesportsdb.com/images/media/league/badge/gasy9d1737743125.png/small",
         "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/fbqqda1601726113.png/small",
         "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/bk4qjs1546440351.png",
         "category": "Fútbol"
     },
     {
-        "category": "Fútbol",
         "title": "Manchester City vs Leeds",
-        "subtitle": "Premier League",
         "time": "16:30",
-        "channel_name": "Disney+ Premium",
-        "channel_logo_url": "https://i.ibb.co/bjF2wkHf/EVENTOS1.png",
-        "target_channel_name": "Disney+ Premium",
+        "subtitle": "Premier League",
+        "channel_name": "Premier League 2",
+        "target_channel_name": "Premier League 2",
+        "channel_logo_url": "https://r2.thesportsdb.com/images/media/league/badge/gasy9d1737743125.png/small",
         "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/vwpvry1467462651.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/jcgrml1756649030.png"
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/jcgrml1756649030.png",
+        "category": "Fútbol"
     },
     {
         "category": "Fútbol",
@@ -55,26 +55,26 @@
         "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/ia6i3m1656014992.png"
     },
     {
-        "category": "Fútbol",
         "title": "Bournemouth vs Brighton",
-        "subtitle": "Premier League",
         "time": "17:15",
-        "channel_name": "Disney+ Premium",
-        "channel_logo_url": "https://i.ibb.co/bjF2wkHf/EVENTOS1.png",
-        "target_channel_name": "Disney+ Premium",
+        "subtitle": "Premier League",
+        "channel_name": "Premier League 4",
+        "target_channel_name": "Premier Lesgue 4",
+        "channel_logo_url": "https://r2.thesportsdb.com/images/media/league/badge/gasy9d1737743125.png/small",
         "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/y08nak1534071116.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/ywypts1448810904.png"
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/ywypts1448810904.png",
+        "category": "Fútbol"
     },
     {
-        "category": "Fútbol",
         "title": "Newcastle vs Manchester United",
-        "subtitle": "Premier League",
         "time": "17:15",
-        "channel_name": "Disney+ Premium",
-        "channel_logo_url": "https://i.ibb.co/bjF2wkHf/EVENTOS1.png",
-        "target_channel_name": "Disney+ Premium",
+        "subtitle": "Premier League",
+        "channel_name": "PREMIER LEAGUE 5",
+        "target_channel_name": "Premier League 5",
+        "channel_logo_url": "https://r2.thesportsdb.com/images/media/league/badge/gasy9d1737743125.png/small",
         "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/lhwuiz1621593302.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/xzqdr11517660252.png"
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/xzqdr11517660252.png",
+        "category": "Fútbol"
     },
     {
         "category": "Fútbol",
@@ -88,15 +88,15 @@
         "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png"
     },
     {
-        "category": "Fútbol",
         "title": "Aston Villa vs Everton",
-        "subtitle": "Premier League",
         "time": "17:15",
-        "channel_name": "Disney+ Premium",
-        "channel_logo_url": "https://i.ibb.co/bjF2wkHf/EVENTOS1.png",
-        "target_channel_name": "Disney+ Premium",
+        "subtitle": "Premier League",
+        "channel_name": "Premier League 3",
+        "target_channel_name": "Premier League 3",
+        "channel_logo_url": "https://r2.thesportsdb.com/images/media/league/badge/gasy9d1737743125.png/small",
         "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/jykrpv1717309891.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/eqayrf1523184794.png"
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/eqayrf1523184794.png",
+        "category": "Fútbol"
     },
     {
         "category": "Fútbol",
@@ -121,15 +121,15 @@
         "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/0ulh3q1719984315.png"
     },
     {
-        "category": "Fútbol",
         "title": "Como vs Cremonese",
-        "subtitle": "Copa de Italia",
         "time": "17:00",
+        "subtitle": "Copa de Italia",
         "channel_name": "Dsports 2 HD",
-        "channel_logo_url": "https://i.imgur.com/q0EGIWg.png",
         "target_channel_name": "Dsports 2 HD",
+        "channel_logo_url": "https://i.imgur.com/q0EGIWg.png",
         "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/02x81t1627405841.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/u36jfy1579341655.png"
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/6ng2vy1579708291.png/small",
+        "category": "Fútbol"
     },
     {
         "title": "Athletico Paranaense vs São Paulo",
@@ -165,15 +165,15 @@
         "category": "Fútbol"
     },
     {
-        "category": "Fútbol",
         "title": "Palmeiras vs Coritiba",
-        "subtitle": "Brasileirao Serie A",
         "time": "21:30",
-        "channel_name": "Por Definir",
-        "channel_logo_url": "https://i.ibb.co/bjF2wkHf/EVENTOS1.png",
-        "target_channel_name": "Por Definir",
+        "subtitle": "Brasileirao Serie A",
+        "channel_name": "PREMIERE 3 HD",
+        "target_channel_name": "PREMIERE 3 HD",
+        "channel_logo_url": "https://i.ibb.co/jP501GgP/330px-Premiere-2017-logo.png",
         "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/vsqwqp1473538105.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/ywwsyu1473538050.png"
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/ywwsyu1473538050.png",
+        "category": "Fútbol"
     },
     {
         "category": "Fútbol",
@@ -198,15 +198,15 @@
         "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/bs5mbw1733004596.png"
     },
     {
-        "category": "Fútbol",
         "title": "Bragantino vs Fluminense",
-        "subtitle": "Brasileirao Serie A",
         "time": "21:30",
-        "channel_name": "Por Definir",
-        "channel_logo_url": "https://i.ibb.co/bjF2wkHf/EVENTOS1.png",
-        "target_channel_name": "Por Definir",
+        "subtitle": "Brasileirao Serie A",
+        "channel_name": "PREMIERE 2 HD",
+        "target_channel_name": "PREMIERE 2 HD",
+        "channel_logo_url": "https://i.ibb.co/jP501GgP/330px-Premiere-2017-logo.png",
         "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/2p7tl41701423595.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/stvvwp1473538082.png"
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/stvvwp1473538082.png",
+        "category": "Fútbol"
     },
     {
         "category": "Fútbol",
@@ -231,15 +231,15 @@
         "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/vvuvps1473538042.png"
     },
     {
-        "category": "Fútbol",
         "title": "Flamengo vs Chapecoense",
-        "subtitle": "Brasileirao Serie A",
         "time": "21:30",
-        "channel_name": "Por Definir",
-        "channel_logo_url": "https://i.ibb.co/bjF2wkHf/EVENTOS1.png",
-        "target_channel_name": "Por Definir",
+        "subtitle": "Brasileirao Serie A",
+        "channel_name": "PREMIERE 1 HD",
+        "target_channel_name": "PREMIERE 1 HD",
+        "channel_logo_url": "https://i.ibb.co/jP501GgP/330px-Premiere-2017-logo.png",
         "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/syptwx1473538074.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/wy0e1i1765900601.png"
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/wy0e1i1765900601.png",
+        "category": "Fútbol"
     },
     {
         "title": "Recoleta vs Luqueño",
@@ -300,9 +300,9 @@
         "title": "Eintracht Frankfurt Vs Borussia Dortmund",
         "time": "16:45",
         "subtitle": "Copa de Alemania",
-        "channel_name": "",
-        "target_channel_name": "",
-        "channel_logo_url": "",
+        "channel_name": "Dsports +",
+        "target_channel_name": "Dsports +",
+        "channel_logo_url": "https://bestleague.pl/img/dsportsplus.webp",
         "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/rurwpy1473453269.png/medium",
         "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/tqo8ge1716960353.png/medium",
         "category": "Fútbol"
