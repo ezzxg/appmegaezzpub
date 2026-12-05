@@ -1,5 +1,5 @@
 {
-  "nitro_version": "74.2.1",
+  "nitro_version": "74.2.2",
   "cache_expiry_seconds": 3600,
   "whitelist_domains": [
     "streamtp99a.sbs",
@@ -34,6 +34,7 @@
     "tvf90.com",
     "ftlycdn7.b-cdn.net",
     "ftlycdn10.b-cdn.net",
+    "ftlly.com",
     "sensa.com.ar",
     "smt-usr-edge02.sensa.com.ar",
     "googlevideo.com",
