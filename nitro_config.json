@@ -1,5 +1,5 @@
 {
-  "nitro_version": "74.2.0",
+  "nitro_version": "74.2.1",
   "cache_expiry_seconds": 3600,
   "whitelist_domains": [
     "streamtp99a.sbs",
@@ -106,12 +106,7 @@
     },
     {
       "name": "104game",
-      "regex": "104game\\.click/player/.*",
-      "script": "https://raw.githubusercontent.com/ezzxg/appmegaezzpub/main/104game.js"
-    },
-    {
-      "name": "104game_direct",
-      "regex": "gtazero\\.click/hlsspanich\\.php\\?stream=.*",
+      "regex": "(104game\\.click|gtazero\\.click)/.*",
       "script": "https://raw.githubusercontent.com/ezzxg/appmegaezzpub/main/104game.js"
     },
     {
