@@ -1,5 +1,5 @@
 {
-  "nitro_version": "74.0.0",
+  "nitro_version": "74.1.0",
   "cache_expiry_seconds": 3600,
   "whitelist_domains": [
     "streamtp99a.sbs",
@@ -58,7 +58,10 @@
     "mediastream.best",
     "fastimg.live",
     "p16.tiktokcdn.com",
-    "tiktokcdn.com"
+    "tiktokcdn.com",
+    "104game.click",
+    "gtazero.click",
+    "candyshop.st"
   ],
   "extractors": [
     {
@@ -100,6 +103,11 @@
       "name": "zonalive",
       "regex": "zonalive\\.click/player/.*",
       "script": "https://raw.githubusercontent.com/ezzxg/appmegaezzpub/main/zonalive.js"
+    },
+    {
+      "name": "104game",
+      "regex": "104game\\.click/player/.*",
+      "script": "https://raw.githubusercontent.com/ezzxg/appmegaezzpub/main/104game.js"
     },
     {
       "name": "lpfplay",
