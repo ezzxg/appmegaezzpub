@@ -19,18 +19,25 @@ async function extract(url) {
         return null;
     }
 
-    // 2) Extraer el iframe (acepta //protocol-relative, http y https)
-    const iframeMatch = html.match(/<iframe[^>]+src=["']([^"']+)["']/i);
-    if (!iframeMatch) {
-        nitro.log("❌ [104game] No se encontró el iframe del reproductor");
-        return null;
+    // 2) Obtener la URL del reproductor:
+    //    - Si ya entraron por gtazero.click, usar la URL directamente
+    //    - Si entraron por 104game.click, seguir el iframe
+    let iframeUrl;
+
+    if (/gtazero\.click\/hlsspanich\.php/i.test(url)) {
+        iframeUrl = url.replace(/&amp;/g, "&");
+        nitro.log("🔗 [104game] Reproductor directo: " + iframeUrl);
+    } else {
+        const iframeMatch = html.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+        if (!iframeMatch) {
+            nitro.log("❌ [104game] No se encontró el iframe del reproductor");
+            return null;
+        }
+        iframeUrl = iframeMatch[1].trim()
+            .replace(/^\/\//, "https://")
+            .replace(/&amp;/g, "&");
+        nitro.log("🔗 [104game] Iframe: " + iframeUrl);
     }
-
-    let iframeUrl = iframeMatch[1].trim()
-        .replace(/^\/\//, "https://")
-        .replace(/&amp;/g, "&");
-
-    nitro.log("🔗 [104game] Iframe: " + iframeUrl);
 
     // 3) HTML del reproductor con fetchFull (captura cookies si las hay)
     const respJson = nitro.fetchFull(iframeUrl, "GET", null, JSON.stringify({
@@ -68,16 +75,23 @@ async function extract(url) {
         return null;
     }
 
-    // 5) Normalizar escapes JS: \u0026 => &, \/ => /
+    // 5) Normalizar escapes. El HTML trae \u0026 (literal), a veces \\u0026
+    //    (doble escape al pasar por JSON). Hay que dejar SIEMPRE un & real,
+    //    si no el token queda roto: ?st=XXX\u0026e=YYY en vez de ?st=XXX&e=YYY
     const clean = function (s) {
-        return s
-            .replace(/\\u0026/gi, "&")
-            .replace(/\\\//g, "/")
-            .replace(/&amp;/g, "&");
+        let out = s;
+        // doble escape primero, luego escape simple
+        out = out.replace(/\\\\u0026/gi, "&");
+        out = out.replace(/\\u0026/gi, "&");
+        out = out.replace(/\\\//g, "/");
+        out = out.replace(/&amp;/g, "&");
+        return out;
     };
 
-    const finalUrl = clean(urls[0]);
-    nitro.log("🎯 [104game] m3u8 -> " + finalUrl);
+    const rawUrl = urls[0];
+    const finalUrl = clean(rawUrl);
+    nitro.log("🎯 [104game] crudo: " + rawUrl);
+    nitro.log("🎯 [104game] limpio: " + finalUrl);
 
     // 6) Cookies del iframe, si el servidor las llegara a pedir
     let cookies = "";
