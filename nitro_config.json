@@ -52,6 +52,8 @@
     "wideiptv.top",
     "bluetier.top",
     "reidoscanais.im",
+    "reidoscanais.love",
+    "embedzaum.st",
     "esportesembed.cc",
     "mastruzcomleite.site",
     "atlas.mediastream.best",
@@ -187,7 +189,7 @@
     },
     {
       "name": "reidoscanais",
-      "regex": "reidoscanais\\.im/assistir/.*",
+      "regex": "reidoscanais\\.(im|love)/assistir/.*",
       "script": "https://raw.githubusercontent.com/ezzxg/appmegaezzpub/main/reidoscanais.js"
     }
   ]
