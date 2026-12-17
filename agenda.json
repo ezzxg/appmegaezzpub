@@ -1,13 +1,13 @@
 [
     {
-        "category": "Fútbol",
         "title": "Fleetwood vs Everton",
-        "subtitle": "Carabao Cup",
         "time": "17:00",
+        "subtitle": "Carabao Cup",
         "channel_name": "ESPN 4 AR",
-        "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/espn_4-mediano.png",
         "target_channel_name": "ESPN 4 AR",
-        "home_logo": "",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/eqayrf1523184794.png"
+        "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/espn_4-mediano.png",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/txwuwp1424032712.png/small",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/eqayrf1523184794.png",
+        "category": "Fútbol"
     }
 ]
