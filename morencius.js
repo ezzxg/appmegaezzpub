@@ -1,35 +1,33 @@
 /**
- * [v55.13.5] Driver Nitro Cloud: HgLink v3 (Prioridad hls4 /stream/ + beacon + validacion de decoys)
+ * [Nitro Cloud] Driver VidHigh (ex-Morencius/HgLink) v2
  *
- * Flujo vidhide-family (hglink/hanerix/etc.): el embed usa jwplayer con
- *   sources:[{file: links.hls4 || links.hls3 || links.hls2}]
- * - links.hls4 es RELATIVO: "/stream/<tok>/<key>/<ts>/<fileid>/master.m3u8" y vive en el
- *   dominio del embed (ej: hanerix.com). Es el que reproducen los navegadores.
- * - links.hls3 y links.hls2 son absolutos (hls2 premilkyway suele estar inaccesible/bloqueado).
- * - El embed dispara un beacon "/dl?op=view&file_code=<code>&hash=<...>&hls4=1" al reproducir:
- *   sin ese beacon el CDN puede servir segmentos-farol (PNG imitando segmentos).
+ * El embed viejo (packer JW + links.hls4) ya no existe: morencius.com/embed/<code>
+ * redirige a vidhigh-play.com/<slug> (SPA). Flujo nuevo del player:
+ *   1) GET  /api/stream?s=<slug>                         -> metadata/settings
+ *   2) GET  /api/stream/tracking?c=<slug AES-CBC hex>&transport=body
+ *      -> 204 con el payload cifrado en el header x-tracking
+ *   3) Descifrar x-tracking (AES-CBC, clave/IV deterministas del player)
+ *      -> JSON {stream:{tiktok|tiktok_alt|hls|direct, ads:[...]}}
+ * Los popups/botón Play son de la UI: por API no se simulan.
+ * Si la URL todavía es morencius.com/embed/<code> (slug final desconocido),
+ * se cae al modo WebView del motor Nitro, que sigue la redirección, clickea
+ * el Play y captura el .m3u8 por red.
  *
- * Estrategia: emite beacon, luego valida candidatos en orden hls4 -> hls3 -> hls2 con una
- * sonda de segmento real (Range 0-255, primer byte 0x47 = 'G' de MPEG-TS, o payload largo
- * para MKV/fMP4). Devuelve el primero que pase; si ninguno pasa, devuelve hls4 como ultimo
- * recurso (mantiene el comportamiento de la v2).
- *
- * [polyglot] Los segmentos hls4 de vidhide NO son imagenes: son un PNG 1x1 valido de 70 bytes
- * con el segmento MPEG-TS real pegado despues del IEND (content-type image/png a proposito,
- * anti-bot). ExoPlayer (media3) salta la basura inicial: TsExtractor.sniff busca 0x47 cada 188
- * bytes desde offsets 0..187 y hace skipFully(offset); ademas MODE_HLS tolera hasta 2*188 bytes
- * sin sync. hls.js exige 0x47 en el byte 0 y por eso el navegador cae a hls3. El probe valida
- * el poliglota pidiendo Range desde el byte 70 y comprobando que ahi empieza el TS.
+ * Clave/IV (replicado del player):
+ *  - key: hex de los codepoints de SECRETKEY123 estilizado, recortado a 32 chars hex.
+ *  - iv : hex de los codepoints de la sal emoji + primeros 3 hex del host, a 32 chars.
  */
 function hlUa() {
     return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 }
-
 function hlOrigin(u) {
     var m = (u || "").match(/^(https?:\/\/[^\/]+)/);
     return m ? m[1] : "";
 }
-
+function hlHost(u) {
+    var m = (u || "").match(/^https?:\/\/([^\/]+)/);
+    return m ? m[1] : "";
+}
 function hlResolve(base, ref) {
     ref = (ref || "").trim();
     if (/^https?:\/\//i.test(ref)) return ref;
@@ -40,297 +38,361 @@ function hlResolve(base, ref) {
     var cut = base.lastIndexOf("/");
     return (cut === -1 ? base : base.slice(0, cut + 1)) + ref;
 }
-
-function hlBuild(streamUrl, refererUrl) {
-    var u = streamUrl.replace(/\\/g, "");
-    return {
-        url: u,
-        headers: {
-            "Referer": refererUrl,
-            "Origin": hlOrigin(refererUrl),
-            "User-Agent": hlUa()
+function vhHeader(headers, name) {
+    if (!headers) return "";
+    var wanted = name.toLowerCase();
+    for (var k in headers) {
+        if (String(k).toLowerCase() === wanted) return String(headers[k] || "");
+    }
+    return "";
+}
+function vhGet(url, headers) {
+    headers = headers || {};
+    if (typeof nitro !== "undefined" && nitro && nitro.fetchFull) {
+        try {
+            var raw = nitro.fetchFull(url, "GET", null, JSON.stringify(headers));
+            var j = JSON.parse(raw || "{}");
+            return { status: parseInt(j.status || "0", 10), body: j.body || "", headers: j.headers || {} };
+        } catch (e) {
+            nitro.log("❓ [vh] fetchFull error: " + e);
+            return { status: 0, body: "", headers: {} };
         }
-    };
+    }
+    return fetch(url, { headers: headers, credentials: "same-origin" }).then(function (r) {
+        var h = {};
+        try { r.headers.forEach(function (v, k) { h[k] = v; }); } catch (e) {}
+        return r.text().then(function (b) { return { status: r.status, body: b || "", headers: h }; });
+    });
+}
+function vhGetText(url, headers, tag) {
+    return vhGet(url, headers).then(function (res) {
+        nitro.log("📡 [vh] " + (tag || "GET") + " status=" + res.status + " len=" + (res.body || "").length);
+        return res.status === 200 ? res.body : null;
+    });
 }
 
+// ---------- AES-128 CBC (puro JS, PKCS7) ----------
+var vhSbox = null;
+var vhInvSbox = null;
+function vhGfMul(a, b) {
+    var r = 0;
+    while (b) {
+        if (b & 1) r ^= a;
+        a = (a << 1) ^ (a & 0x80 ? 0x11b : 0);
+        b >>= 1;
+    }
+    return r & 255;
+}
+function vhGfPow(a, e) {
+    var r = 1;
+    while (e) {
+        if (e & 1) r = vhGfMul(r, a);
+        a = vhGfMul(a, a);
+        e >>= 1;
+    }
+    return r;
+}
+function vhRotl8(x, n) { return ((x << n) | (x >> (8 - n))) & 255; }
+function vhInitSbox() {
+    if (vhSbox) return;
+    vhSbox = new Array(256); vhInvSbox = new Array(256);
+    for (var i = 0; i < 256; i++) {
+        var inv = i ? vhGfPow(i, 254) : 0;
+        var s = (inv ^ vhRotl8(inv, 1) ^ vhRotl8(inv, 2) ^ vhRotl8(inv, 3) ^ vhRotl8(inv, 4) ^ 0x63) & 255;
+        vhSbox[i] = s; vhInvSbox[s] = i;
+    }
+}
+function vhKeyExpansion(key) {
+    vhInitSbox();
+    var words = [], i, temp;
+    for (i = 0; i < 4; i++) words.push([key[i * 4], key[i * 4 + 1], key[i * 4 + 2], key[i * 4 + 3]]);
+    var rcon = 1;
+    for (i = 4; i < 44; i++) {
+        temp = words[i - 1].slice();
+        if (i % 4 === 0) {
+            temp = [vhSbox[temp[1]] ^ rcon, vhSbox[temp[2]], vhSbox[temp[3]], vhSbox[temp[0]]];
+            rcon = vhGfMul(rcon, 2);
+        }
+        words.push([words[i - 4][0] ^ temp[0], words[i - 4][1] ^ temp[1], words[i - 4][2] ^ temp[2], words[i - 4][3] ^ temp[3]]);
+    }
+    var roundKeys = [];
+    for (i = 0; i < 11; i++) {
+        var rk = [];
+        for (var w = 0; w < 4; w++) rk = rk.concat(words[i * 4 + w]);
+        roundKeys.push(rk);
+    }
+    return roundKeys;
+}
+function vhAddRoundKey(state, rk) { for (var i = 0; i < 16; i++) state[i] ^= rk[i]; }
+function vhSubBytes(state, box) { for (var i = 0; i < 16; i++) state[i] = box[state[i]]; }
+function vhShiftRows(state, inverse) {
+    var out = state.slice(), r, c, src;
+    for (r = 0; r < 4; r++) {
+        for (c = 0; c < 4; c++) {
+            src = inverse ? ((c - r + 4) % 4) : ((c + r) % 4);
+            out[c * 4 + r] = state[src * 4 + r];
+        }
+    }
+    return out;
+}
+function vhMixColumns(state, inverse) {
+    var out = state.slice(), c, i, a;
+    var m = inverse ? [[14,11,13,9],[9,14,11,13],[13,9,14,11],[11,13,9,14]] : [[2,3,1,1],[1,2,3,1],[1,1,2,3],[3,1,1,2]];
+    for (c = 0; c < 4; c++) {
+        a = [state[c * 4], state[c * 4 + 1], state[c * 4 + 2], state[c * 4 + 3]];
+        for (i = 0; i < 4; i++) {
+            out[c * 4 + i] = vhGfMul(a[0], m[i][0]) ^ vhGfMul(a[1], m[i][1]) ^ vhGfMul(a[2], m[i][2]) ^ vhGfMul(a[3], m[i][3]);
+        }
+    }
+    return out;
+}
+function vhEncryptBlock(input, roundKeys) {
+    var state = input.slice(), round;
+    vhAddRoundKey(state, roundKeys[0]);
+    for (round = 1; round < 10; round++) {
+        vhSubBytes(state, vhSbox);
+        state = vhShiftRows(state, false);
+        state = vhMixColumns(state, false);
+        vhAddRoundKey(state, roundKeys[round]);
+    }
+    vhSubBytes(state, vhSbox);
+    state = vhShiftRows(state, false);
+    vhAddRoundKey(state, roundKeys[10]);
+    return state;
+}
+function vhDecryptBlock(input, roundKeys) {
+    var state = input.slice(), round;
+    vhAddRoundKey(state, roundKeys[10]);
+    for (round = 9; round >= 1; round--) {
+        state = vhShiftRows(state, true);
+        vhSubBytes(state, vhInvSbox);
+        vhAddRoundKey(state, roundKeys[round]);
+        state = vhMixColumns(state, true);
+    }
+    state = vhShiftRows(state, true);
+    vhSubBytes(state, vhInvSbox);
+    vhAddRoundKey(state, roundKeys[0]);
+    return state;
+}
+function vhHexToBytes(hex) {
+    var out = [];
+    for (var i = 0; i < hex.length; i += 2) out.push(parseInt(hex.substr(i, 2), 16));
+    return out;
+}
+function vhBytesToHex(bytes) {
+    var s = "";
+    for (var i = 0; i < bytes.length; i++) s += ("0" + bytes[i].toString(16)).slice(-2);
+    return s;
+}
+function vhGenKeyHex() {
+    var chars = ["\uD835\uDD4A", "\uD835\uDD3C", "\uD835\uDD6E", "\uD835\uDE81", "\uD835\uDD3C", "\uD835\uDE83", "\uD835\uDDDA", "\uD835\uDDD4", "\uD835\uDDE8", "\uD835\uDFD9", "\uD835\uDFDA", "\uD835\uDFDB"];
+    var e = "";
+    for (var i = 0; i < chars.length; i++) e += chars[i].codePointAt(0).toString(16);
+    e += Math.floor(Date.now() / 86400000).toString(16);
+    return e.slice(0, 32).padEnd(32, "0");
+}
+function vhGenIvHex(seed) {
+    var salt = ["\uD83D\uDD10", "\uD83D\uDDDD\uFE0F", "\uD83D\uDD11", "\uD83D\uDEAA", "\uD83D\uDEE1\uFE0F", "\u26A1"];
+    var n = "";
+    for (var i = 0; i < salt.length; i++) n += salt[i].codePointAt(0).toString(16);
+    seed = seed || "";
+    for (var j = 0; j < seed.length; j++) {
+        var h = seed.charCodeAt(j).toString(16);
+        n += (h.length < 2 ? "0" + h : h);
+    }
+    if (n.length > 32) n = n.slice(0, 32);
+    else if (n.length < 32) n = n.padEnd(32, "0");
+    return n;
+}
+function vhAesCbcEncrypt(text, seed) {
+    vhInitSbox();
+    var key = vhHexToBytes(vhGenKeyHex());
+    var iv = vhHexToBytes(vhGenIvHex(seed));
+    var roundKeys = vhKeyExpansion(key);
+    var data = [];
+    for (var i = 0; i < text.length; i++) data.push(text.charCodeAt(i) & 255);
+    var padLen = 16 - (data.length % 16);
+    for (i = 0; i < padLen; i++) data.push(padLen);
+    var out = [], prev = iv.slice(), block, j;
+    for (i = 0; i < data.length; i += 16) {
+        block = data.slice(i, i + 16);
+        for (j = 0; j < 16; j++) block[j] ^= prev[j];
+        block = vhEncryptBlock(block, roundKeys);
+        out = out.concat(block);
+        prev = block;
+    }
+    return vhBytesToHex(out);
+}
+function vhAesCbcDecrypt(hex, seed) {
+    vhInitSbox();
+    var key = vhHexToBytes(vhGenKeyHex());
+    var iv = vhHexToBytes(vhGenIvHex(seed));
+    var roundKeys = vhKeyExpansion(key);
+    var data = vhHexToBytes(hex);
+    if (!data.length || data.length % 16 !== 0) throw new Error("bad ciphertext length");
+    var out = [], prev = iv.slice(), block, dec, j;
+    for (var i = 0; i < data.length; i += 16) {
+        block = data.slice(i, i + 16);
+        dec = vhDecryptBlock(block, roundKeys);
+        for (j = 0; j < 16; j++) dec[j] ^= prev[j];
+        out = out.concat(dec);
+        prev = block;
+    }
+    var padLen = out[out.length - 1];
+    if (padLen >= 1 && padLen <= 16) out = out.slice(0, out.length - padLen);
+    var s = "";
+    for (i = 0; i < out.length; i++) s += String.fromCharCode(out[i]);
+    return decodeURIComponent(escape(s));
+}
+
+// ---------- Validación de candidatos (heredada del driver viejo) ----------
 function hlLastRef(body) {
     var lines = body.split(/\r?\n/);
     for (var i = lines.length - 1; i >= 0; i--) {
         var L = lines[i].trim();
-        if (!L || L.charAt(0) === "#") continue;
-        return L;
+        if (L && L.charAt(0) !== "#") return L;
     }
     return "";
 }
-
-function hlGet(url, headers, tag) {
-    try {
-        var raw = nitro.fetchFull(url, "GET", null, JSON.stringify(headers || {}));
-        if (!raw) { nitro.log("❓ [morencius] fetch null " + (tag || "") + " " + url.substring(0, 80)); return null; }
-        var j = JSON.parse(raw);
-        var st = String(j.status);
-        var body = j.body || "";
-        nitro.log("📡 [morencius] " + (tag || "GET") + " status=" + st + " len=" + body.length + " head=" + body.substring(0, 60).replace(/[\r\n]+/g, " "));
-        if (st !== "200") return null;
-        return body;
-    } catch (e) {
-        nitro.log("❓ [morencius] fetch error " + (tag || "") + ": " + e);
-        return null;
-    }
+function vhGetRange(url, headers, bytesWanted, start) {
+    var h = {};
+    for (var k in (headers || {})) h[k] = headers[k];
+    h["Range"] = "bytes=" + (start || 0) + "-" + bytesWanted;
+    return vhGet(url, h).then(function (res) {
+        return (res.status === 200 || res.status === 206) ? res.body : null;
+    });
 }
-
-function hlGetRange(url, headers, bytes, tag, start) {
-    var h = {
-        "Referer": "", "Origin": "", "User-Agent": ""
-    };
-    try {
-        var src = typeof headers === "string" ? JSON.parse(headers || "{}") : (headers || {});
-        for (var k in src) { if (src.hasOwnProperty(k)) h[k] = src[k]; }
-    } catch (e) {}
-    h["Range"] = "bytes=" + (start || 0) + "-" + bytes;
-    try {
-        var raw = nitro.fetchFull(url, "GET", null, JSON.stringify(h));
-        if (!raw) { nitro.log("❓ [morencius] range null " + (tag || "") + " " + url.substring(0, 80)); return null; }
-        var j = JSON.parse(raw);
-        var st = String(j.status);
-        nitro.log("📡 [morencius] " + (tag || "RANGE") + " status=" + st);
-        if (st !== "200" && st !== "206") return null;
-        return j.body || "";
-    } catch (e) {
-        nitro.log("❓ [morencius] range error " + (tag || "") + ": " + e);
-        return null;
-    }
-}
-
-// Valida un candidato HLS: master -> variante elegida por ancho de banda -> primer segmento.
-// Rechaza los segmentos-farol (PNG SIN TS pegado) y URLs muertas.
-// Devuelve {ok:true, url:<m3u8 a reproducir>} donde url es la VARIANTE elegida
-// (no siempre el master) para fijar una calidad que entre en el throttle del CDN.
-var VOD_BAND_CAP = 1000000;    // hls3/hls2: throttle real ~200KB/s -> fuerza 480p (733kbps)
-var STREAM_BAND_CAP = 3000000; // hls4 /stream/: CDN rapido (~8MB/s) -> permite 720p/1080p
 function hlValidate(candidate) {
-    try {
-        var url = candidate.url;
-        var headers = candidate.headers;
-        var segBase = url;
-        var chosenUrl = url;
-        var cap = (url.indexOf("/stream/") !== -1) ? STREAM_BAND_CAP : VOD_BAND_CAP;
-        nitro.log("? [morencius] cap=" + cap + " para " + url.substring(0, 70));
-
-        var master = hlGet(url, headers, "MASTER");
-        if (!master) { nitro.log("⛔ [morencius] MASTER fail"); return { ok: false }; }
-        if (master.indexOf("#EXTM3U") === -1) { nitro.log("⛔ [morencius] master sin #EXTM3U"); return { ok: false }; }
-
+    var url = candidate.url, headers = candidate.headers;
+    var cap = (url.indexOf("/stream/") !== -1 || url.indexOf("master.txt") !== -1) ? 3000000 : 1000000;
+    return vhGetText(url, headers, "MASTER").then(function (master) {
+        if (!master || master.indexOf("#EXTM3U") === -1) { nitro.log("⛔ [vh] master fail"); return { ok: false }; }
+        var chosenUrl = url, segBase = url;
         if (master.indexOf("#EXT-X-STREAM-INF") !== -1) {
-            // listar variantes con su BANDWIDTH y elegir la mayor que respete el cap
-            var vBands = [];
-            var re = /#EXT-X-STREAM-INF:([^\r\n]+)\r?\n([^\s#\r\n]+)/g;
-            var vm;
+            var vBands = [], re = /#EXT-X-STREAM-INF:([^\r\n]+)\r?\n([^\s#\r\n]+)/g, vm;
             while ((vm = re.exec(master)) !== null) {
                 var bm = vm[1].match(/BANDWIDTH=(\d+)/);
-                vBands.push({ band: (bm ? parseInt(bm[1], 10) : 0), ref: vm[2] });
+                vBands.push({ band: bm ? parseInt(bm[1], 10) : 0, ref: vm[2] });
             }
-            nitro.log("🎚 [morencius] variantes: " + vBands.map(function (v) { return v.band; }).join(","));
             var best = null;
-            for (var vi = vBands.length - 1; vi >= 0; vi--) {
-                if (vBands[vi].band > 0 && vBands[vi].band <= cap) { best = vBands[vi]; break; }
+            for (var vi = 0; vi < vBands.length; vi++) {
+                if (vBands[vi].band > 0 && vBands[vi].band <= cap && (!best || vBands[vi].band > best.band)) best = vBands[vi];
             }
-            if (!best && vBands.length) best = vBands[0]; // la mas chica como ultimo recurso
-            if (!best) { nitro.log("⛔ [morencius] master sin variantes validas"); return { ok: false }; }
+            if (!best) {
+                best = vBands[0];
+                for (vi = 1; vi < vBands.length; vi++) if (vBands[vi].band < best.band) best = vBands[vi];
+            }
+            if (!best) return { ok: false };
             chosenUrl = hlResolve(url, best.ref);
-            nitro.log("🎯 [morencius] variante elegida band=" + best.band + " cap=" + cap + " -> " + chosenUrl.substring(0, 110));
-
-            var variantBody = hlGet(chosenUrl, headers, "VARIANT");
-            if (!variantBody) { nitro.log("⛔ [morencius] variant fail"); return { ok: false }; }
-            if (variantBody.indexOf("#EXTM3U") === -1 || variantBody.indexOf("#EXTINF") === -1) { nitro.log("⛔ [morencius] variant sin EXTINF"); return { ok: false }; }
-            segBase = chosenUrl;
-            master = variantBody;
+            return vhGetText(chosenUrl, headers, "VARIANT").then(function (variantBody) {
+                if (!variantBody || variantBody.indexOf("#EXTINF") === -1) return { ok: false };
+                return vhProbeSegment(chosenUrl, variantBody, headers).then(function (ok) {
+                    return ok ? { ok: true, url: chosenUrl } : { ok: false };
+                });
+            });
         }
-
-        if (master.indexOf("#EXTINF") === -1) { nitro.log("⛔ [morencius] sin EXTINF"); return { ok: false }; }
-        var segRef = hlLastRef(master);
-        if (!segRef) { nitro.log("⛔ [morencius] playlist sin segmentos"); return { ok: false }; }
-        nitro.log("🔎 [morencius] segRef=" + segRef.substring(0, 100));
-
-        var segUrl = hlResolve(segBase, segRef);
-        var probe = hlGetRange(segUrl, headers, 255, "SEG");
-        if (probe === null || probe.length === 0) { nitro.log("⛔ [morencius] segmento no sirvio"); return { ok: false }; }
-        // MPEG-TS: primer byte 0x47 ('G'). Otros contenedores (MKV/fMP4 pueden no serlo):
-        if (probe.charAt(0) === "G") { nitro.log("✅ [morencius] segmento TS valido"); return { ok: true, url: chosenUrl }; }
-        // fMP4: caja 'ftyp'; MKV: 0x1A45DFA3 (ojo con corrimiento UTF-8) -> aceptamos largo razonable
-        if (probe.indexOf("ftyp") !== -1) { nitro.log("✅ [morencius] segmento fMP4 valido"); return { ok: true, url: chosenUrl }; }
-        // [polyglot] Segmentos hls4 de vidhide: PNG 1x1 de 70 bytes + MPEG-TS real despues del
-        // IEND (image/png a proposito, anti-bot). ExoPlayer lo reproduce (TsExtractor tolera
-        // basura inicial); hls.js no. Validamos pidiendo Range desde el byte 70.
+        if (master.indexOf("#EXTINF") === -1) return { ok: false };
+        return vhProbeSegment(segBase, master, headers).then(function (ok) {
+            return ok ? { ok: true, url: chosenUrl } : { ok: false };
+        });
+    });
+}
+function vhProbeSegment(base, playlistBody, headers) {
+    var segRef = hlLastRef(playlistBody);
+    if (!segRef) return Promise.resolve(false);
+    var segUrl = hlResolve(base, segRef);
+    return vhGetRange(segUrl, headers, 255, 0).then(function (probe) {
+        if (!probe || !probe.length) return false;
+        if (probe.charAt(0) === "G") return true;
+        if (probe.indexOf("ftyp") !== -1) return true;
         var looksPng = probe.charCodeAt(0) === 0x89 || probe.charCodeAt(0) === 0xFFFD;
         if (looksPng && probe.indexOf("PNG") === 1) {
-            var tail = hlGetRange(segUrl, headers, 1000, "SEGTS", 70);
-            if (tail && tail.charAt(0) === "G") {
-                nitro.log("[morencius] poliglota PNG+TS valido (TS desde byte 70) -> hls4 usable");
-                return { ok: true, url: chosenUrl };
-            }
-            nitro.log("? [morencius] PNG sin TS pegado (decoy real) -> descartado");
-            return { ok: false };
-        }        nitro.log("⛔ [morencius] primer byte no es TS ('" + probe.charAt(0) + "' 0x" + probe.charCodeAt(0).toString(16) + "), len=" + probe.length);
-        if (probe.length >= 100) return { ok: true, url: chosenUrl };
-        return { ok: false };
-    } catch (e) {
-        nitro.log("❌ [morencius] validate error: " + e);
-        return { ok: false };
-    }
+            return vhGetRange(segUrl, headers, 1000, 70).then(function (tail) {
+                return !!(tail && tail.charAt(0) === "G");
+            });
+        }
+        return probe.length >= 100;
+    });
 }
-
-// Emite el beacon de sesion si existe "/dl?op=view..." en el JS desempacado
-async function hlBeacon(unpacked, pageUrl) {
+function hlBuild(streamUrl, refererUrl) {
+    return {
+        url: streamUrl.replace(/\\/g, ""),
+        headers: { "Referer": refererUrl, "Origin": hlOrigin(refererUrl), "User-Agent": hlUa() }
+    };
+}
+function vhWebviewFallback(url) {
     try {
-        var m = unpacked.match(/['"](\/dl\?op=view[^"']+)['"]/) ||
-                unpacked.match(/['"](https?:\/\/[^"']+\/dl\?op=view[^"']+)['"]/);
-        if (!m) { nitro.log("📶 [morencius] sin beacon /dl en el page"); return false; }
-        var beaconUrl = hlResolve(pageUrl, m[1]);
-        var headers = { "Referer": pageUrl, "User-Agent": hlUa() };
-        var resp = null;
-        try {
-            resp = nitro.fetchFull(beaconUrl, "GET", null, JSON.stringify(headers));
-        } catch (e) { resp = null; }
-        nitro.log("📶 [morencius] beacon -> " + beaconUrl.substring(0, 90) + " ... status=" + (resp ? ("" + resp).substring(0, 40) : "null"));
-        return true;
-    } catch (e) {
-        nitro.log("❌ [morencius] beacon error: " + e);
-        return false;
-    }
+        if (typeof nitro !== "undefined" && nitro && nitro.webViewExtract) {
+            nitro.log("🌐 [vh] fallback WebView para: " + url);
+            nitro.webViewExtract(url);
+            return { type: "webview_mode" };
+        }
+    } catch (e) { nitro.log("❓ [vh] webview fallback error: " + e); }
+    return null;
 }
 
 async function extract(url) {
-    nitro.log("🔍 Nitro Driver Cloud: Morencius v1.1 (hls4 + poliglota PNG+TS + band-cap) activado");
+    nitro.log("🔍 Nitro Driver Cloud: VidHigh/Morencius v2 (API + AES + WebView fallback)");
 
-    var result = await folllowRecursiveJ3(url, 0);
-    if (result) return result;
+    var host = hlHost(url);
+    var origin = hlOrigin(url);
+    var path = (url.match(/^https?:\/\/[^\/]+(\/.*)?$/) || [])[1] || "/";
+    var segments = path.split("/").filter(function (s) { return s.length > 0; });
+    var isEmbed = segments.indexOf("embed") !== -1;
+    var slug = segments.length ? segments[segments.length - 1].split("?")[0] : "";
 
-    nitro.log("⚡ Rastreo directo fallo. Cazando espejos...");
-    var mirrors = [
-        "hanerix.com", "audinifer.com", "vibuxer.com",
-        "audinifer.com", "vibuxer.com"
-    ];
+    // URL vieja morencius.com/embed/<code>: el slug final vive tras la
+    // redirección; por HTTP directo no se puede conocer -> WebView.
+    if (isEmbed || !slug) {
+        return vhWebviewFallback(url);
+    }
 
-    var videoCode = url.indexOf("/e/") !== -1 ?
-        url.split("/e/")[1].split("?")[0].split("/")[0] :
-        url.split("/").pop().split("?")[0];
+    try {
+        var pageUrl = origin + "/" + slug;
+        var hdrs = { "Referer": pageUrl, "Origin": origin, "User-Agent": hlUa(), "Accept": "application/json, text/plain, */*" };
 
-    for (var i = 0; i < mirrors.length; i++) {
-        var mirrorUrl = "https://" + mirrors[i] + "/e/" + videoCode;
-        nitro.log("🔎 Probando espejo: " + mirrorUrl);
-        var html = nitro.fetch(mirrorUrl, JSON.stringify({
-            "Referer": url,
-            "User-Agent": hlUa()
-        }));
-        if (html) {
-            var found = findStream(html, mirrorUrl);
-            if (found) return found;
+        var meta = await vhGet(origin + "/api/stream?s=" + encodeURIComponent(slug), hdrs);
+        nitro.log("📡 [vh] /api/stream status=" + meta.status);
+        if (meta.status !== 200) return vhWebviewFallback(url);
+
+        var enc = vhAesCbcEncrypt(slug, host);
+        var trackUrl = origin + "/api/stream/tracking?c=" + enc + "&transport=body";
+        var track = await vhGet(trackUrl, hdrs);
+        var xt = vhHeader(track.headers, "x-tracking");
+        if (!xt && track.body && /^[0-9a-fA-F\s]+$/.test(track.body.trim())) xt = track.body.trim();
+        if (!xt) {
+            nitro.log("⚠️ [vh] tracking sin x-tracking (status=" + track.status + ")");
+            return vhWebviewFallback(url);
         }
-    }
-    return null;
-}
+        var plain = vhAesCbcDecrypt(xt.replace(/\s+/g, ""), host);
+        var obj = JSON.parse(plain);
+        var stream = obj.stream || obj;
+        nitro.log("🧩 [vh] stream descifrado, campos: " + Object.keys(stream).join(","));
 
-async function folllowRecursiveJ3(url, depth) {
-    if (depth > 4) return null;
-
-    nitro.log("🔍 Salto " + depth + ": " + url);
-    var html = nitro.fetch(url, JSON.stringify({
-        "Referer": "https://pelisplus.zip/",
-        "User-Agent": hlUa()
-    }));
-
-    if (!html) return null;
-
-    var found = findStream(html, url);
-    if (found) return found;
-
-    var jsRedirMatch = html.match(/(?:window|location|top)(?:\['location'\])?(?:\['href'\]|\.href)\s*=\s*['"]([^'"]+)['"]/);
-    if (jsRedirMatch) {
-        var nextUrl = jsRedirMatch[1];
-        if (nextUrl.charAt(0) === "/") {
-            var domain = url.split("/").slice(0, 3).join("/");
-            nextUrl = domain + nextUrl;
+        var order = stream.prefer === "hls" ? ["hls", "tiktok", "tiktok_alt", "direct"] : ["tiktok", "tiktok_alt", "hls", "direct"];
+        var cands = [];
+        for (var i = 0; i < order.length; i++) {
+            var f = stream[order[i]];
+            if (typeof f === "string" && f) cands.push(hlBuild(f, pageUrl));
         }
-        return await folllowRecursiveJ3(nextUrl, depth + 1);
-    }
-    return null;
-}
-
-function findStream(html, currentUrl) {
-    var packerRegex = /eval\s*\(\s*function\s*\(p\s*,\s*a\s*,\s*c\s*,\s*k\s*[,e\s*\|,\s*d\s*]*\).*?\}\s*\(\s*['"](.*?)['"]\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*['"](.*?)['"]\.split\(['"]\|['"]\)/;
-    var pMatch = html.match(packerRegex);
-    if (pMatch) {
-        try {
-            var unpacked = nitro.unpack(pMatch[1], parseInt(pMatch[2]), JSON.stringify(pMatch[4].split("|")));
-            // Normalizar barras escapadas (\u002f o \/) que el unpack puede dejar intactas
-            unpacked = ("" + unpacked).replace(/\\u002[fF]/g, "/").replace(/\\\//g, "/").replace(/\\u002d/g, "-");
-            var cands = buildCandidates(unpacked, currentUrl);
-            nitro.log("🧩 [morencius] candidatos construidos: " + cands.length);
-            for (var ci = 0; ci < cands.length; ci++) {
-                nitro.log("🧩 [morencius] cand[" + ci + "]: " + cands[ci].url.substring(0, 110));
-            }
-            if (cands.length > 0) {
-                return pickBestStreamJ3(cands, unpacked, currentUrl);
-            }
-            // fallback viejo: primer m3u8 absoluto (con aviso)
-            var m3u8Match = unpacked.match(/(https?:\/\/[^"']+\.(?:m3u8|txt|urlset)[^"']*)/);
-            if (m3u8Match) {
-                nitro.log("⚠️ [morencius] fallback primer-m3u8: " + m3u8Match[1].substring(0, 110));
-                return hlBuild(m3u8Match[1], currentUrl);
-            }
-            nitro.log("🚫 [morencius] ni candidatos ni fallback; head=" + ("" + unpacked).substring(0, 200));
-        } catch (e) {
-            nitro.log("❌ [morencius] unpack error: " + e);
+        if (!cands.length) {
+            nitro.log("⚠️ [vh] sin fuentes en el payload");
+            return vhWebviewFallback(url);
         }
-    }
-
-    // relativo directo en HTML crudo (sin packer)
-    var relMatch = html.match(/['"](\/stream\/[^'"]*\/master\.m3u8[^'"]*)['"]/i);
-    if (relMatch) {
-        var cB = [{ url: hlResolve(currentUrl, relMatch[1]), headers: { "Referer": currentUrl, "Origin": hlOrigin(currentUrl), "User-Agent": hlUa() } }];
-        return pickBestStreamJ3(cB, html, currentUrl);
-    }
-
-    var directMatch = html.match(/["'](https?:\/\/[^"']+\.(?:m3u8|txt|urlset)[^"']*)["']/i);
-    if (directMatch) return hlBuild(directMatch[1], currentUrl);
-
-    return null;
-}
-
-// Construye candidatos en prioridad hls4 -> hls3 -> hls2 desde el JS desempacado.
-// hls4 puede venir RELATIVO (/stream/...) -> se resuelve contra el dominio del embed.
-function buildCandidates(unpacked, pageUrl) {
-    var cands = [];
-    var hls4 = unpacked.match(/"((?:\/|https?:\/\/[^"]*)stream\/[^"]*\/master\.m3u8[^"]*)"/i);
-    var hls3 = unpacked.match(/"(https?:\/\/[^"]*\/hls3\/[^"]*\/master\.(?:txt|m3u8)[^"]*)"/i) ||
-               unpacked.match(/"(https?:\/\/[^"]*\/master\.(?:txt|m3u8)[^"]*)"/i);
-    var hls2 = unpacked.match(/"(https?:\/\/[^"]*\/hls2\/[^"]*\/master\.m3u8[^"]*)"/i);
-    if (hls4) cands.push(hlBuild(hlResolve(pageUrl, hls4[1]), pageUrl));
-    if (hls3) cands.push(hlBuild(hls3[1], pageUrl));
-    if (hls2) cands.push(hlBuild(hls2[1], pageUrl));
-    return cands;
-}
-
-// Emite beacon (si existe), valida candidatos en orden y devuelve el primero valido.
-// Si ninguno valida, devuelve el primero (hls4) para no romper el flujo actual.
-async function pickBestStreamJ3(cands, unpacked, pageUrl) {
-    if (unpacked && unpacked.indexOf("op=view") !== -1) {
-        await hlBeacon(unpacked, pageUrl);
-    }
-    for (var i = 0; i < cands.length; i++) {
-        nitro.log("🧪 [morencius] validando " + (i + 1) + "/" + cands.length + ": " + cands[i].url.substring(0, 90));
-        var verdict = await hlValidate(cands[i]);
-        if (verdict && verdict.ok) {
-            var out = cands[i];
-            if (verdict.url && verdict.url !== cands[i].url) {
-                out = { url: verdict.url, headers: cands[i].headers };
+        for (var ci = 0; ci < cands.length; ci++) {
+            nitro.log("🧪 [vh] validando " + (ci + 1) + "/" + cands.length + ": " + cands[ci].url.substring(0, 90));
+            var verdict = await hlValidate(cands[ci]);
+            if (verdict && verdict.ok) {
+                var out = verdict.url && verdict.url !== cands[ci].url ? { url: verdict.url, headers: cands[ci].headers } : cands[ci];
+                nitro.log("✅ [vh] criterio OK -> " + out.url.substring(0, 120));
+                return out;
             }
-            nitro.log("✅ [morencius] criterio OK -> " + out.url.substring(0, 120));
-            return out;
+            nitro.log("⛔ [vh] inválido: " + cands[ci].url.substring(0, 90));
         }
-        nitro.log("⛔ [morencius] invalido: " + cands[i].url.substring(0, 90));
+        nitro.log("⚠️ [vh] ninguna fuente validó; devolviendo la primera");
+        return cands[0];
+    } catch (e) {
+        nitro.log("❌ [vh] extract error: " + e);
+        return vhWebviewFallback(url);
     }
-    nitro.log("⚠️ [morencius] ningun candidato valido; devolviendo el 1ro (hls4) como fallback");
-    return cands[0];
 }
