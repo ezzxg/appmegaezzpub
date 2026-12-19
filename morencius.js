@@ -65,7 +65,7 @@ function vhGet(url, headers) {
     });
 }
 function vhGetText(url, headers, tag) {
-    return vhGet(url, headers).then(function (res) {
+    return Promise.resolve(vhGet(url, headers)).then(function (res) {
         nitro.log("📡 [vh] " + (tag || "GET") + " status=" + res.status + " len=" + (res.body || "").length);
         return res.status === 200 ? res.body : null;
     });
@@ -258,7 +258,7 @@ function vhGetRange(url, headers, bytesWanted, start) {
     var h = {};
     for (var k in (headers || {})) h[k] = headers[k];
     h["Range"] = "bytes=" + (start || 0) + "-" + bytesWanted;
-    return vhGet(url, h).then(function (res) {
+    return Promise.resolve(vhGet(url, h)).then(function (res) {
         return (res.status === 200 || res.status === 206) ? res.body : null;
     });
 }
@@ -322,6 +322,7 @@ function hlBuild(streamUrl, refererUrl) {
 }
 function vhWebviewFallback(url) {
     try {
+        nitro.log("🌐 [vh] fallback check typeof nitro=" + typeof nitro + " webViewExtract=" + (typeof nitro !== "undefined" && nitro ? typeof nitro.webViewExtract : "n/a"));
         if (typeof nitro !== "undefined" && nitro && nitro.webViewExtract) {
             nitro.log("🌐 [vh] fallback WebView para: " + url);
             nitro.webViewExtract(url);
@@ -342,9 +343,26 @@ async function extract(url) {
     var slug = segments.length ? segments[segments.length - 1].split("?")[0] : "";
 
     // URL vieja morencius.com/embed/<code>: el slug final vive tras la
-    // redirección; por HTTP directo no se puede conocer -> WebView.
+    // redirección. Se intenta descubrir con redirect manual (si el contexto
+    // WebView lo permite); si no, fallback WebView del motor Nitro.
     if (isEmbed || !slug) {
-        return vhWebviewFallback(url);
+        var discovered = null;
+        try {
+            var manualResp = await fetch(url, { redirect: "manual", credentials: "include" });
+            var loc = manualResp.headers && manualResp.headers.get ? manualResp.headers.get("location") : null;
+            nitro.log("↪️ [vh] manual redirect status=" + manualResp.status + " type=" + manualResp.type + " location=" + loc);
+            if (loc && loc.indexOf("/embed/") === -1) discovered = loc;
+        } catch (e) {
+            nitro.log("❓ [vh] manual redirect falló: " + e);
+        }
+        if (!discovered) return vhWebviewFallback(url);
+        url = discovered;
+        host = hlHost(url);
+        origin = hlOrigin(url);
+        path = (url.match(/^https?:\/\/[^\/]+(\/.*)?$/) || [])[1] || "/";
+        segments = path.split("/").filter(function (s) { return s.length > 0; });
+        slug = segments.length ? segments[segments.length - 1].split("?")[0] : "";
+        if (!slug || segments.indexOf("embed") !== -1) return vhWebviewFallback(url);
     }
 
     try {
