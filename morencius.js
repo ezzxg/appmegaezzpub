@@ -342,18 +342,31 @@ async function extract(url) {
     var isEmbed = segments.indexOf("embed") !== -1;
     var slug = segments.length ? segments[segments.length - 1].split("?")[0] : "";
 
-    // URL vieja morencius.com/embed/<code>: el slug final vive tras la
-    // redirección. Se intenta descubrir con redirect manual (si el contexto
-    // WebView lo permite); si no, fallback WebView del motor Nitro.
-    if (isEmbed || !slug) {
+    // URL vieja morencius.com/embed/<code> (o /e/<code>): el slug final vive
+    // tras la redirección 302. Se resuelve con el mapa code->URL final
+    // (vidhigh_map.json en este repo); si no está, se intenta redirect manual
+    // y como último recurso el fallback WebView del motor Nitro.
+    if (isEmbed || !slug || segments[0] === "e") {
         var discovered = null;
         try {
-            var manualResp = await fetch(url, { redirect: "manual", credentials: "include" });
-            var loc = manualResp.headers && manualResp.headers.get ? manualResp.headers.get("location") : null;
-            nitro.log("↪️ [vh] manual redirect status=" + manualResp.status + " type=" + manualResp.type + " location=" + loc);
-            if (loc && loc.indexOf("/embed/") === -1) discovered = loc;
+            var mapBody = await vhGetText("https://raw.githubusercontent.com/ezzxg/appmegaezzpub/main/vidhigh_map.json", {}, "MAP");
+            if (mapBody) {
+                var mapObj = JSON.parse(mapBody);
+                discovered = mapObj[slug] || null;
+                nitro.log("🗺️ [vh] map lookup " + slug + " -> " + discovered);
+            }
         } catch (e) {
-            nitro.log("❓ [vh] manual redirect falló: " + e);
+            nitro.log("❓ [vh] map lookup falló: " + e);
+        }
+        if (!discovered) {
+            try {
+                var manualResp = await fetch(url, { redirect: "manual", credentials: "include" });
+                var loc = manualResp.headers && manualResp.headers.get ? manualResp.headers.get("location") : null;
+                nitro.log("↪️ [vh] manual redirect status=" + manualResp.status + " type=" + manualResp.type + " location=" + loc);
+                if (loc && loc.indexOf("/embed/") === -1) discovered = loc;
+            } catch (e) {
+                nitro.log("❓ [vh] manual redirect falló: " + e);
+            }
         }
         if (!discovered) return vhWebviewFallback(url);
         url = discovered;
