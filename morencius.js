@@ -414,9 +414,11 @@ async function extract(url) {
             nitro.log("🧪 [vh] validando " + (ci + 1) + "/" + cands.length + ": " + cands[ci].url.substring(0, 90));
             var verdict = await hlValidate(cands[ci]);
             if (verdict && verdict.ok) {
-                var out = verdict.url && verdict.url !== cands[ci].url ? { url: verdict.url, headers: cands[ci].headers } : cands[ci];
-                nitro.log("✅ [vh] criterio OK -> " + out.url.substring(0, 120));
-                return out;
+                // Devolver el MASTER (master.txt), no la variante elegida:
+                // la app clasifica HLS por "master.txt"; una variante
+                // index-*.txt cae en Progressive y ExoPlayer no la reconoce.
+                nitro.log("✅ [vh] criterio OK -> master: " + cands[ci].url.substring(0, 120));
+                return cands[ci];
             }
             nitro.log("⛔ [vh] inválido: " + cands[ci].url.substring(0, 90));
         }
