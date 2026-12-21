@@ -1,14 +1,17 @@
 /**
- * Nitro Driver: reidoscanais.im (eventos deportivos, pagina por evento)
+ * Nitro Driver: reidoscanais (reidoscanais.im / reidoscanais.love)
  *
  * Entrada:
- *   https://reidoscanais.im/assistir/<slug>
+ *   https://reidoscanais.love/assistir/<slug>   (antes: reidoscanais.im)
  *
- * Cadena (verificada 2026-11-14 con "irlanda-do-norte-x-ucrania"):
- *   1) La pagina Next.js (App Router) trae los players embebidos en el payload RSC:
- *        \"provider\":\"Disney+\",\"quality\":\"HD\",\"embed_url\":\"https://esportesembed.cc/<slug>-1\"
- *   2) esportesembed.cc/<slug>-N -> HTML minimo con un iframe:
- *        https://mastruzcomleite.site/play/<slug>[-sd].html
+ * Cadena (verificada 2026-12-13 con "crystal-palace-x-manchester-united"):
+ *   1) La pagina Next.js trae los players en el payload RSC:
+ *        {"provider":"Disney+","quality":"HD",
+ *         "embed_url":"https://embedzaum.st/<slug>-1"}
+ *      (y tambien como <iframe src="..."> en el HTML renderizado)
+ *   2) embedzaum.st/<slug>-N -> HTML con un iframe:
+ *        https://mastruzcomleite.site/play/<slug>.html
+ *      (la cadena vieja esportesembed.cc -> mastruzcomleite.site sigue valiendo)
  *   3) Ese player trae un div con el blob ofuscado en base64 INVERTIDO:
  *        <div id="player" data-c="...">
  *      decoded = base64(reverse(data-c)) -> JSON:
@@ -37,9 +40,16 @@ function rdcOrigin(u) {
     return m ? m[1] : "";
 }
 
+// Referer "de casa" para una URL dada (host actual, sin ruta).
+function rdcHostRef(u) {
+    var o = rdcOrigin(u);
+    return o ? (o + "/") : "https://reidoscanais.love/";
+}
+
 function rdcResolve(base, ref) {
     ref = (ref || "").trim();
     if (/^https?:\/\//i.test(ref)) return ref;
+    if (ref.charAt(0) === "/" && ref.charAt(1) === "/") return "https:" + ref;
     if (ref.charAt(0) === "/") {
         var o = rdcOrigin(base);
         return o ? (o + ref) : ref;
@@ -94,6 +104,11 @@ function rdcGet(url, headers, tag) {
     }
 }
 
+// wrapper async de rdcGet (para poder usar await)
+async function rdcGetAsync(url, headers, tag) {
+    return rdcGet(url, headers, tag);
+}
+
 function rdcGetRange(url, headers, bytes, tag, start) {
     var h = {};
     try {
@@ -126,24 +141,61 @@ function rdcTsInside(body) {
     return -1;
 }
 
-function rdcExtractEmbeds(html) {
+function rdcIsEmbedUrl(u) {
+    return /^https?:\/\//i.test(u) && /(^|\/\/)([a-z0-9\-]+\.)*(embed|esportes|rdcanais|mastruz)/i.test(u);
+}
+
+function rdcPushEmbed(out, seen, url, provider, quality) {
+    var u = rdcUnescape(String(url || "").trim());
+    if (!/^https?:\/\//i.test(u)) return;
+    if (seen[u]) return;
+    seen[u] = 1;
+    out.push({ url: u, provider: provider || "", quality: quality || "" });
+}
+
+// Junta embeds por tres vias: RSC (embed_url), iframes del HTML y URLs de hosts embed.
+function rdcExtractEmbeds(html, base) {
     var out = [];
+    var seen = {};
     var h = rdcUnescape(html);
-    var re = /\{[^{}]{0,500}?"embed_url"\s*:\s*"([^"]+)"[^{}]{0,500}?\}/g;
     var m;
+
+    var re = /\{[^{}]{0,600}?"embed_url"\s*:\s*"([^"]+)"[^{}]{0,600}?\}/g;
     while ((m = re.exec(h)) !== null) {
         var obj = m[0];
         var prov = obj.match(/"provider"\s*:\s*"([^"]*)"/);
         var qual = obj.match(/"quality"\s*:\s*"([^"]*)"/);
-        out.push({
-            url: m[1],
-            provider: prov ? prov[1] : "",
-            quality: qual ? qual[1] : ""
-        });
+        rdcPushEmbed(out, seen, m[1], prov ? prov[1] : "", qual ? qual[1] : "");
     }
     if (out.length === 0) {
         var re2 = /"embed_url"\s*:\s*"([^"]+)"/g;
-        while ((m = re2.exec(h)) !== null) out.push({ url: m[1], provider: "", quality: "" });
+        while ((m = re2.exec(h)) !== null) rdcPushEmbed(out, seen, m[1], "", "");
+    }
+
+    var frames = rdcIframes(h, base);
+    for (var fi = 0; fi < frames.length; fi++) rdcPushEmbed(out, seen, frames[fi], "iframe", "");
+
+    var re3 = /https?:\/\/[^"'\s<>\\]+/g;
+    while ((m = re3.exec(h)) !== null) {
+        var u = rdcUnescape(m[0]);
+        if (rdcIsEmbedUrl(u)) rdcPushEmbed(out, seen, u, "scan", "");
+    }
+
+    return out;
+}
+
+// Todos los iframes http(s) del HTML, resueltos contra base y sin duplicados.
+function rdcIframes(html, base) {
+    var out = [];
+    var seen = {};
+    var re = /<iframe[^>]+src\s*=\s*["']([^"']+)["']/gi;
+    var m;
+    while ((m = re.exec(String(html || ""))) !== null) {
+        var u = rdcResolve(base, rdcUnescape(m[1]));
+        if (/^https?:\/\//i.test(u) && !seen[u]) {
+            seen[u] = 1;
+            out.push(u);
+        }
     }
     return out;
 }
@@ -155,20 +207,23 @@ function rdcFirstIframe(html) {
 
 function rdcDataC(html) {
     var m = String(html || "").match(/data-c\s*=\s*["']([^"']+)["']/i);
-    if (m) return m[1];
-    // fallback: blob base64 largo suelto en el HTML
-    var m2 = String(html || "").match(/["']([A-Za-z0-9+/=]{200,})["']/);
-    return m2 ? m2[1] : "";
+    return m ? m[1] : "";
+}
+
+// fallback: blob base64 largo suelto en el HTML (solo si decodifica a JSON con urls)
+function rdcLooseBlob(html) {
+    var m = String(html || "").match(/["']([A-Za-z0-9+/=]{400,})["']/);
+    return m ? m[1] : "";
 }
 
 // data-c = base64(reverse(json))
-function rdcDecodeBlob(c) {
+function rdcDecodeBlob(c, quiet) {
     try {
         var rev = String(c || "").split("").reverse().join("");
         var txt = rdcB64(rev);
         return JSON.parse(txt);
     } catch (e) {
-        nitro.log("❌ [rdc] decode blob error: " + e);
+        if (!quiet) nitro.log("❌ [rdc] decode blob error: " + e);
         return null;
     }
 }
@@ -258,75 +313,100 @@ function rdcValidate(cand) {
 }
 
 function rdcHeaders(referer) {
+    var ref = referer || "https://reidoscanais.love/";
     return {
         "User-Agent": rdcUa(),
-        "Referer": referer || "https://reidoscanais.im/",
-        "Origin": rdcOrigin(referer || "https://reidoscanais.im/")
+        "Referer": ref,
+        "Origin": rdcOrigin(ref)
     };
 }
 
-// Resuelve UN embed: embed -> iframe -> data-c -> {url, headers} validado (o null).
-async function rdcResolveEmbed(embedUrl, pageUrl, tag) {
-    var eh = await rdcGetAsync(embedUrl, rdcHeaders(pageUrl), "EMBED" + tag);
-    if (!eh) return null;
-
-    var iframe = rdcFirstIframe(eh);
-    if (!iframe) {
-        nitro.log("⚠️ [rdc] embed" + tag + " sin iframe");
-        return null;
-    }
-    iframe = rdcResolve(embedUrl, iframe);
-    nitro.log("🖼️ [rdc] embed" + tag + " iframe=" + iframe);
-
-    if (/\.m3u8(\?|$)/i.test(iframe)) {
-        var direct = { url: iframe, headers: rdcHeaders(embedUrl) };
-        var dv = rdcValidate(direct);
-        return dv && dv.ok ? { url: dv.url, headers: direct.headers } : null;
-    }
-
-    var ph = await rdcGetAsync(iframe, rdcHeaders(embedUrl), "PLAYER" + tag);
-    if (!ph) return null;
-
-    var blob = rdcDataC(ph);
-    if (!blob) {
-        // ultimo recurso: m3u8 directo en el HTML del player
-        var mm = ph.match(/https?:\/\/[^\s"'<>]+\.m3u8[^\s"'<>]*/i);
-        if (mm) {
-            var c0 = { url: mm[0].replace(/\\\//g, "/"), headers: rdcHeaders(iframe) };
-            var v0 = rdcValidate(c0);
-            return v0 && v0.ok ? { url: v0.url, headers: c0.headers } : null;
-        }
-        nitro.log("⚠️ [rdc] embed" + tag + " sin data-c");
-        return null;
-    }
-
-    var json = rdcDecodeBlob(blob);
-    if (!json || !json.u || !json.u.length) {
-        nitro.log("⚠️ [rdc] embed" + tag + " blob sin urls");
-        return null;
-    }
-
-    var headers = rdcHeaders(iframe);
-    for (var i = 0; i < json.u.length; i++) {
-        var u = String(json.u[i]).replace(/\\\//g, "/");
-        nitro.log("🎬 [rdc] embed" + tag + " candidato[" + i + "]: " + u.substring(0, 120));
-        var cand = { url: u, headers: headers };
-        var v = rdcValidate(cand);
-        if (v && v.ok) {
-            nitro.log("✅ [rdc] embed" + tag + " OK");
-            return { url: v.url, headers: headers };
-        }
-    }
-
-    // ninguno valido: devolver el primero (mejor esfuerzo)
-    var first = String(json.u[0]).replace(/\\\//g, "/");
-    nitro.log("⚠️ [rdc] embed" + tag + " ningun candidato valido; fallback al primero");
-    return { url: first, headers: headers };
+// Cabeceras para el m3u8/segmentos: el CDN rechaza (403) cualquier Referer/Origin
+// de la cadena; sin ellos (o con el del player) responde 200.
+function rdcStreamHeaders() {
+    return { "User-Agent": rdcUa() };
 }
 
-// wrapper async de rdcGet (para poder usar await)
-async function rdcGetAsync(url, headers, tag) {
-    return rdcGet(url, headers, tag);
+// Resuelve UN nodo de la cadena (embed o player):
+//   - si es .m3u8 directo -> valida
+//   - si el HTML trae data-c -> decodifica y valida sus urls
+//   - si el HTML trae un m3u8 en claro -> valida
+//   - si no, encola sus iframes (max 2 niveles) para seguir la cadena
+async function rdcResolveNode(url, referer, tag, queue, depth) {
+    var headers = rdcHeaders(referer);
+    var streamHeaders = rdcStreamHeaders();
+    nitro.log("🔎 [rdc] nodo" + tag + " d=" + depth + " " + url.substring(0, 110));
+
+    if (/\.m3u8(\?|$)/i.test(url)) {
+        var d0 = rdcValidate({ url: url, headers: streamHeaders });
+        return d0 && d0.ok ? { url: d0.url, headers: streamHeaders } : null;
+    }
+
+    var html = await rdcGetAsync(url, headers, "NODE" + tag);
+    if (!html) return null;
+
+    var blob = rdcDataC(html);
+    var json = blob ? rdcDecodeBlob(blob) : null;
+    // El fallback recorre todo el HTML y decodifica un blob enorme; solo vale la pena
+    // en paginas de player (pequenas). En el embed de 660 KB se salta.
+    if (!json && html.length < 250000) {
+        var loose = rdcLooseBlob(html);
+        if (loose) json = rdcDecodeBlob(loose, true);
+    }
+    if (json && json.u && json.u.length) {
+        for (var i = 0; i < json.u.length; i++) {
+            var u = String(json.u[i]).replace(/\\\//g, "/");
+            nitro.log("🎬 [rdc] nodo" + tag + " candidato[" + i + "]: " + u.substring(0, 120));
+            var cand = { url: u, headers: streamHeaders };
+            var v = rdcValidate(cand);
+            if (v && v.ok) {
+                nitro.log("✅ [rdc] nodo" + tag + " OK");
+                return { url: v.url, headers: streamHeaders };
+            }
+        }
+        // ninguno valido: devolver el primero (mejor esfuerzo)
+        var first = String(json.u[0]).replace(/\\\//g, "/");
+        nitro.log("⚠️ [rdc] nodo" + tag + " ningun candidato valido; fallback al primero");
+        return { url: first, headers: streamHeaders };
+    }
+    if (blob) nitro.log("⚠️ [rdc] nodo" + tag + " blob sin urls");
+
+    var mm = html.match(/https?:\/\/[^\s"'<>\\]+\.m3u8[^\s"'<>\\]*/i);
+    if (mm) {
+        var c0 = { url: rdcUnescape(mm[0]), headers: streamHeaders };
+        var v0 = rdcValidate(c0);
+        if (v0 && v0.ok) return { url: v0.url, headers: streamHeaders };
+    }
+
+    if (depth < 2) {
+        var frames = rdcIframes(html, url);
+        if (frames.length > 0) {
+            nitro.log("🖼️ [rdc] nodo" + tag + " " + frames.length + " iframe(s)");
+            for (var fi = 0; fi < frames.length && fi < 4; fi++) {
+                queue.push({ url: frames[fi], referer: url, depth: depth + 1 });
+            }
+        } else {
+            nitro.log("⚠️ [rdc] nodo" + tag + " sin iframes ni stream");
+        }
+    }
+
+    return null;
+}
+
+// Resuelve UN embed siguiendo la cadena de iframes (embed -> player -> data-c).
+async function rdcResolveEmbed(embedUrl, pageUrl, tag) {
+    var queue = [{ url: embedUrl, referer: pageUrl, depth: 0 }];
+    var visited = {};
+    var n = 0;
+    while (queue.length > 0 && n < 6) {
+        var it = queue.shift();
+        if (visited[it.url]) continue;
+        visited[it.url] = 1;
+        n++;
+        var r = await rdcResolveNode(it.url, it.referer, tag, queue, it.depth);
+        if (r && r.url) return r;
+    }
+    return null;
 }
 
 async function extract(url) {
@@ -336,19 +416,15 @@ async function extract(url) {
     var slug = "";
     var ms = pageUrl.match(/\/assistir\/([^\/?#]+)/i);
     if (ms) slug = ms[1];
-    nitro.log("🎯 [rdc] slug=" + slug);
+    nitro.log("🎯 [rdc] host=" + rdcOrigin(pageUrl) + " slug=" + slug);
 
-    var pageHtml = await rdcGetAsync(pageUrl, rdcHeaders("https://reidoscanais.im/"), "PAGE");
+    var pageHtml = await rdcGetAsync(pageUrl, rdcHeaders(rdcHostRef(pageUrl)), "PAGE");
     if (!pageHtml) {
         nitro.log("❌ [rdc] pagina vacia");
         return null;
     }
 
-    var embeds = rdcExtractEmbeds(pageHtml);
-    if (embeds.length === 0) {
-        var ifr = rdcFirstIframe(pageHtml);
-        if (ifr) embeds.push({ url: rdcResolve(pageUrl, ifr), provider: "iframe", quality: "" });
-    }
+    var embeds = rdcExtractEmbeds(pageHtml, pageUrl);
     nitro.log("🧩 [rdc] embeds encontrados: " + embeds.length);
     for (var i = 0; i < embeds.length; i++) {
         nitro.log("🧩 [rdc] embed[" + i + "] " + embeds[i].provider + " " + embeds[i].quality + " -> " + embeds[i].url);

@@ -1,5 +1,5 @@
 {
-  "nitro_version": "74.0.0",
+  "nitro_version": "74.2.2",
   "cache_expiry_seconds": 3600,
   "whitelist_domains": [
     "streamtp99a.sbs",
@@ -34,6 +34,7 @@
     "tvf90.com",
     "ftlycdn7.b-cdn.net",
     "ftlycdn10.b-cdn.net",
+    "ftlly.com",
     "sensa.com.ar",
     "smt-usr-edge02.sensa.com.ar",
     "googlevideo.com",
@@ -51,6 +52,8 @@
     "wideiptv.top",
     "bluetier.top",
     "reidoscanais.im",
+    "reidoscanais.love",
+    "embedzaum.st",
     "esportesembed.cc",
     "mastruzcomleite.site",
     "atlas.mediastream.best",
@@ -58,7 +61,10 @@
     "mediastream.best",
     "fastimg.live",
     "p16.tiktokcdn.com",
-    "tiktokcdn.com"
+    "tiktokcdn.com",
+    "104game.click",
+    "gtazero.click",
+    "candyshop.st"
   ],
   "extractors": [
     {
@@ -100,6 +106,11 @@
       "name": "zonalive",
       "regex": "zonalive\\.click/player/.*",
       "script": "https://raw.githubusercontent.com/ezzxg/appmegaezzpub/main/zonalive.js"
+    },
+    {
+      "name": "104game",
+      "regex": "(104game\\.click|gtazero\\.click)/.*",
+      "script": "https://raw.githubusercontent.com/ezzxg/appmegaezzpub/main/104game.js"
     },
     {
       "name": "lpfplay",
@@ -178,7 +189,7 @@
     },
     {
       "name": "reidoscanais",
-      "regex": "reidoscanais\\.im/assistir/.*",
+      "regex": "reidoscanais\\.(im|love)/assistir/.*",
       "script": "https://raw.githubusercontent.com/ezzxg/appmegaezzpub/main/reidoscanais.js"
     }
   ]
