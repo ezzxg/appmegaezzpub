@@ -1,79 +1,35 @@
 [
     {
-        "category": "Fútbol",
-        "title": "Chelsea vs Aston Villa",
-        "subtitle": "Premier League",
+        "title": "Inter Milan vs Lazio",
         "time": "17:00",
-        "channel_name": "ESPN AR",
-        "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/espn_norte-mediano.png",
-        "target_channel_name": "ESPN AR",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/yvwvtu1448813215.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/jykrpv1717309891.png"
-    },
-    {
-        "category": "Fútbol",
-        "title": "Athletic Bilbao vs Betis",
-        "subtitle": "LALIGA EA SPORTS",
-        "time": "17:00",
+        "subtitle": "Supercopa de Italia",
         "channel_name": "Dsports AR",
-        "channel_logo_url": "https://i.imgur.com/ENf4J1q.png",
         "target_channel_name": "Dsports AR",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/68w7fe1639408210.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/2oqulv1663245386.png"
+        "channel_logo_url": "https://i.imgur.com/ENf4J1q.png",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/ryhu6d1617113103.png",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/rwqyvs1448806608.png",
+        "category": "Fútbol"
     },
     {
-        "category": "Fútbol",
-        "title": "Rio Ave vs Benfica",
-        "subtitle": "Liga Portugal Betclic",
-        "time": "15:45",
-        "channel_name": "Dsports 2 HD",
-        "channel_logo_url": "https://i.imgur.com/q0EGIWg.png",
-        "target_channel_name": "Dsports 2 HD",
-        "home_logo": "",
-        "away_logo": ""
-    },
-    {
-        "category": "Fútbol",
-        "title": "Famalicão vs Porto",
-        "subtitle": "Liga Portugal Betclic",
+        "title": "Sporting vs Estoril",
         "time": "17:45",
+        "subtitle": "Liga Portugal Betclic",
         "channel_name": "Dsports 2 HD",
-        "channel_logo_url": "https://i.imgur.com/q0EGIWg.png",
         "target_channel_name": "Dsports 2 HD",
-        "home_logo": "",
-        "away_logo": ""
-    },
-    {
-        "category": "Fútbol",
-        "title": "Trabzon vs Kocaelispor",
-        "subtitle": "Trendyol SüperLig",
-        "time": "14:00",
-        "channel_name": "Fox Sports AR",
-        "channel_logo_url": "https://i.imgur.com/nOQttYj.png",
-        "target_channel_name": "Fox Sports AR",
-        "home_logo": "",
-        "away_logo": ""
-    },
-    {
-        "title": "Riyadh vs Hilal",
-        "time": "11:45",
-        "subtitle": "Saudí Pro League",
-        "channel_name": "FOX DEPORTES",
-        "target_channel_name": "FOX DEPORTES",
-        "channel_logo_url": "https://i.ibb.co/VkzjWPZ/960px-FOX-Deportes-logo.png",
-        "home_logo": "",
-        "away_logo": "",
+        "channel_logo_url": "https://i.imgur.com/q0EGIWg.png",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/5hiuk71783137875.png/medium",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/lq9h8m1628854051.png/medium",
         "category": "Fútbol"
     },
     {
-        "title": "Ittihad vs Shabab",
-        "time": "14:00",
-        "subtitle": "Saudí Pro League",
-        "channel_name": "FOX DEPORTES",
-        "target_channel_name": "FOX DEPORTES",
-        "channel_logo_url": "https://i.ibb.co/VkzjWPZ/960px-FOX-Deportes-logo.png",
-        "home_logo": "",
-        "away_logo": "",
-        "category": "Fútbol"
+        "title": "Oklahoma C. Thunder vs Detroit Pistons",
+        "time": "22:00",
+        "subtitle": "NBA",
+        "channel_name": "TNT Sports AR (FL)",
+        "target_channel_name": "TNT Sports AR (FL)",
+        "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/tnt_sports-mediano.png",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/bkhj5p1778199006.png/small",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/lg7qrc1621594751.png",
+        "category": "Básquet"
     }
 ]
