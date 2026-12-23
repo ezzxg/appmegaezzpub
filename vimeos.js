@@ -345,7 +345,8 @@ async function _vimeos_extract(url) {
             var postHtml = postRes.body || "";
             _vimeos_log("POST intento " + attempt + " status=" + postStatus + " len=" + postHtml.length);
             _vimeos_log("POST has XVS=" + (postHtml.indexOf("XVSPlayback") >= 0) + " has m3u8=" + (postHtml.indexOf(".m3u8") >= 0) + " has create=" + (postHtml.indexOf("create") >= 0));
-            _vimeos_log("POST snippet=" + postHtml.substring(0, 200).replace(/\\s+/g, " "));
+            _vimeos_log("POST snippet=" + postHtml.substring(0, 400).replace(/\\s+/g, " "));
+            _vimeos_log("POST title=" + (postHtml.match(/<title[^>]*>([^<]*)<\/title>/i) || ["","?"])[1]);
             if (!postHtml) continue;
 
             lastHtml = postHtml;
