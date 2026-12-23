@@ -156,6 +156,8 @@ function _vimeos_parseGrant(html) {
         }
     }
 
+    _vimeos_log("parseGrant: regexMatch=" + (m ? "yes" : "no") + " url=" + (grant.url ? grant.url.substring(0,40) : "EMPTY") + " cred=" + (grant.credential ? grant.credential.substring(0,8) : "EMPTY"));
+
     if (!grant.url) {
         var um = html.match(/"url"\s*:\s*"((?:\\.|[^"\\])*)"/);
         if (um) {
@@ -168,6 +170,18 @@ function _vimeos_parseGrant(html) {
         var cm = html.match(/"credential"\s*:\s*"([^"]+)"/);
         if (cm) grant.credential = cm[1];
     }
+
+    // Ultimo recurso: buscar m3u8 suelto y credential suelto
+    if (!grant.url) {
+        var mm = html.match(/https?:\/\/[^"'\\s<>]+\.m3u8[^"'\\s<>]*/i);
+        if (mm) grant.url = mm[0];
+    }
+    if (!grant.credential) {
+        var cm2 = html.match(/"credential"\s*:\s*"([^"]+)"/);
+        if (cm2) grant.credential = cm2[1];
+    }
+
+    _vimeos_log("parseGrant final: url=" + (grant.url ? grant.url.substring(0,40) : "EMPTY") + " cred=" + (grant.credential ? grant.credential.substring(0,8) : "EMPTY"));
 
     grant.url = _vimeos_decodeEntities(grant.url).replace(/\\\//g, "/");
     grant.credential = _vimeos_decodeEntities(grant.credential);
