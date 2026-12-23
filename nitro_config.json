@@ -66,8 +66,7 @@
     "gtazero.click",
     "candyshop.st",
     "vimeos.net",
-    "vimeos.zip",
-    "lamovie.org"
+    "vimeos.zip"
   ],
   "extractors": [
     {
@@ -199,12 +198,6 @@
       "name": "vimeos",
       "regex": "vimeos\\.(net|zip)/embed-.*\\.html",
       "script": "https://raw.githubusercontent.com/ezzxg/appmegaezzpub/main/vimeos.js"
-    },
-    {
-      "name": "lamovie",
-      "regex": "lamovie\\.org/(peliculas|series)/.*",
-      "script": "https://raw.githubusercontent.com/ezzxg/appmegaezzpub/main/lamovie.js",
-      "priority": 0
     }
   ]
 }
