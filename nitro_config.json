@@ -64,7 +64,9 @@
     "tiktokcdn.com",
     "104game.click",
     "gtazero.click",
-    "candyshop.st"
+    "candyshop.st",
+    "vimeos.net",
+    "vimeos.zip"
   ],
   "extractors": [
     {
@@ -191,6 +193,11 @@
       "name": "reidoscanais",
       "regex": "reidoscanais\\.(im|love)/assistir/.*",
       "script": "https://raw.githubusercontent.com/ezzxg/appmegaezzpub/main/reidoscanais.js"
+    },
+    {
+      "name": "vimeos",
+      "regex": "vimeos\\.(net|zip)/embed-.*\\.html",
+      "script": "https://raw.githubusercontent.com/ezzxg/appmegaezzpub/main/vimeos.js"
     }
   ]
 }
