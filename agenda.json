@@ -1,112 +1,35 @@
 [
     {
-        "title": "Aston Villa vs Leeds",
-        "time": "09:30",
+        "title": "Coventry vs Chelsea",
+        "time": "11:00",
         "subtitle": "Premier League",
         "channel_name": "ESPN AR",
         "target_channel_name": "ESPN AR",
         "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/espn_norte-mediano.png",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/jykrpv1717309891.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/jcgrml1756649030.png",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/uxyqys1424033798.png/small",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/yvwvtu1448813215.png",
         "category": "Fútbol"
     },
     {
-        "title": "Ipswich vs Brentford",
-        "time": "12:00",
+        "category": "Fútbol",
+        "title": "Manchester United vs Nottingham Forest",
         "subtitle": "Premier League",
-        "channel_name": "Premier league 1",
-        "target_channel_name": "Premier league 1",
-        "channel_logo_url": "https://r2.thesportsdb.com/images/media/league/badge/gasy9d1737743125.png/small",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/mdj1ey1634670785.png/medium",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/grv1aw1546453779.png",
-        "category": "Fútbol"
-    },
-    {
-        "title": "Tottenham vs Bournemouth",
-        "time": "12:00",
-        "subtitle": "Premier League",
-        "channel_name": "Premier League 2",
-        "target_channel_name": "Premier League 2",
-        "channel_logo_url": "https://r2.thesportsdb.com/images/media/league/badge/gasy9d1737743125.png/small",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/dfyfhl1604094109.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/y08nak1534071116.png",
-        "category": "Fútbol"
-    },
-    {
-        "title": "Fulham vs Brighton",
-        "time": "12:00",
-        "subtitle": "Premier League",
+        "time": "13:30",
         "channel_name": "ESPN AR",
-        "target_channel_name": "ESPN AR",
         "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/espn_norte-mediano.png",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/xwwvyt1448811086.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/ywypts1448810904.png",
-        "category": "Fútbol"
+        "target_channel_name": "ESPN AR",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/xzqdr11517660252.png",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/bk4qjs1546440351.png"
     },
     {
-        "title": "Everton vs Sunderland",
-        "time": "12:00",
+        "category": "Fútbol",
+        "title": "Crystal Palace vs Arsenal",
         "subtitle": "Premier League",
-        "channel_name": "Premier League 3",
-        "target_channel_name": "Premier League 3",
-        "channel_logo_url": "https://r2.thesportsdb.com/images/media/league/badge/gasy9d1737743125.png/small",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/eqayrf1523184794.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/tprtus1448813498.png",
-        "category": "Fútbol"
-    },
-    {
-        "title": "Hull vs Liverpool",
-        "time": "14:30",
-        "subtitle": "Premier League",
+        "time": "16:00",
         "channel_name": "ESPN AR",
-        "target_channel_name": "ESPN AR",
         "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/espn_norte-mediano.png",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/fbqqda1601726113.png/small",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/kfaher1737969724.png",
-        "category": "Fútbol"
-    },
-    {
-        "title": "Newcastle vs Manchester City",
-        "time": "17:00",
-        "subtitle": "Premier League",
-        "channel_name": "ESPN AR",
         "target_channel_name": "ESPN AR",
-        "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/espn_norte-mediano.png",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/lhwuiz1621593302.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/vwpvry1467462651.png",
-        "category": "Fútbol"
-    },
-    {
-        "title": "Golden State Warriors vs Denver Nuggets",
-        "time": "00:30",
-        "subtitle": "NBA",
-        "channel_name": "ESPN 2 AR",
-        "target_channel_name": "ESPN 2 AR",
-        "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/espn_2_norte-mediano.png",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/irobi61565197527.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/8o8j5k1546016274.png",
-        "category": "Básquet"
-    },
-    {
-        "title": "Sheffield United vs Middlesbrough",
-        "time": "09:30",
-        "subtitle": "Championship",
-        "channel_name": "Fox Sports AR",
-        "target_channel_name": "Fox Sports AR",
-        "channel_logo_url": "https://i.imgur.com/nOQttYj.png",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/w7f8pj1672950689.png/medium",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/advjg71780068902.png/medium",
-        "category": "Fútbol"
-    },
-    {
-        "title": "Blackburn Rovers vs Birmingham City",
-        "time": "12:00",
-        "subtitle": "Championship",
-        "channel_name": "Fox Sports AR",
-        "target_channel_name": "Fox Sports AR",
-        "channel_logo_url": "https://i.imgur.com/nOQttYj.png",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/rvryut1448810814.png/medium",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/wufs551672950865.png/medium",
-        "category": "Fútbol"
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/ia6i3m1656014992.png",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png"
     }
 ]
