@@ -1,35 +1,79 @@
 [
     {
-        "title": "Coventry vs Chelsea",
-        "time": "11:00",
+        "title": "Tottenham vs Brighton",
+        "time": "16:30",
         "subtitle": "Premier League",
-        "channel_name": "ESPN AR",
-        "target_channel_name": "ESPN AR",
-        "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/espn_norte-mediano.png",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/uxyqys1424033798.png/small",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/yvwvtu1448813215.png",
+        "channel_name": "ESPN 2 AR",
+        "target_channel_name": "ESPN 2 AR",
+        "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/espn_2_norte-mediano.png",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/dfyfhl1604094109.png",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/ywypts1448810904.png",
         "category": "Fútbol"
     },
     {
-        "category": "Fútbol",
-        "title": "Manchester United vs Nottingham Forest",
+        "title": "Hull City vs Leeds",
+        "time": "16:30",
         "subtitle": "Premier League",
-        "time": "13:30",
-        "channel_name": "ESPN AR",
-        "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/espn_norte-mediano.png",
-        "target_channel_name": "ESPN AR",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/xzqdr11517660252.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/bk4qjs1546440351.png"
+        "channel_name": "Premier league 1",
+        "target_channel_name": "PREMIER LEAGUE 1",
+        "channel_logo_url": "https://r2.thesportsdb.com/images/media/league/badge/gasy9d1737743125.png/small",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/fbqqda1601726113.png/medium",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/jcgrml1756649030.png",
+        "category": "Fútbol"
     },
     {
-        "category": "Fútbol",
-        "title": "Crystal Palace vs Arsenal",
+        "title": "Everton vs Manchester City",
+        "time": "17:15",
         "subtitle": "Premier League",
-        "time": "16:00",
         "channel_name": "ESPN AR",
-        "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/espn_norte-mediano.png",
         "target_channel_name": "ESPN AR",
-        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/ia6i3m1656014992.png",
-        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png"
+        "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/espn_norte-mediano.png",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/eqayrf1523184794.png",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/vwpvry1467462651.png",
+        "category": "Fútbol"
+    },
+    {
+        "title": "Benfica vs Sporting",
+        "time": "17:45",
+        "subtitle": "Liga Portugal Betclic",
+        "channel_name": "Dsports AR",
+        "target_channel_name": "Dsports AR",
+        "channel_logo_url": "https://i.imgur.com/ENf4J1q.png",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/s5kxf01794325225.png/medium",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/5hiuk71783137875.png/medium",
+        "category": "Fútbol"
+    },
+    {
+        "title": "Wrexham vs Blackburn Rovers",
+        "time": "15:00",
+        "subtitle": "Championship",
+        "channel_name": "Fox Sports AR",
+        "target_channel_name": "Fox Sports AR",
+        "channel_logo_url": "https://i.imgur.com/nOQttYj.png",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/ezpymt1675092551.png/medium",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/rvryut1448810814.png/medium",
+        "category": "Fútbol"
+    },
+    {
+        "title": "Southampton vs West Ham",
+        "time": "17:15",
+        "subtitle": "Championship",
+        "channel_name": "Fox Sports AR",
+        "target_channel_name": "Fox Sports AR",
+        "channel_logo_url": "https://i.imgur.com/nOQttYj.png",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/ggqtd01621593274.png/small",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/yutyxs1467459956.png",
+        "category": "Fútbol"
+    },
+    {
+        "title": "Dallas Mavericks vs Miami Heat",
+        "time": "22:00",
+        "subtitle": "NBA",
+        "channel_name": "TNT Sports AR (FL)",
+        "target_channel_name": "TNT Sports AR (FL)",
+        "channel_logo_url": "https://imagenes.gatotv.com/logos/canales/claros/tnt_sports-mediano.png",
+        "home_logo": "https://r2.thesportsdb.com/images/media/team/badge/yqrxrs1420568796.png",
+        "away_logo": "https://r2.thesportsdb.com/images/media/team/badge/5v67x51547214763.png",
+        "category": "Básquet"
     }
 ]
