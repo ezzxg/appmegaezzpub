@@ -198,6 +198,11 @@
       "name": "vimeos",
       "regex": "vimeos\\.(net|zip)/embed-.*\\.html",
       "script": "https://raw.githubusercontent.com/ezzxg/appmegaezzpub/main/vimeos.js"
+    },
+    {
+      "name": "vidyst",
+      "regex": "www\\.vidy\\.st/movie/.*",
+      "script": "https://raw.githubusercontent.com/ezzxg/appmegaezzpub/main/vidyst.js"
     }
   ]
 }
