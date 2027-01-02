@@ -201,7 +201,7 @@
     },
     {
       "name": "vidyst",
-      "regex": "www\\.vidy\\.st/movie/.*",
+      "regex": "vidy\\.st/movie/.*",
       "script": "https://raw.githubusercontent.com/ezzxg/appmegaezzpub/main/vidyst.js"
     }
   ]
